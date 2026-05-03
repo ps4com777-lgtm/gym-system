@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <button class="btn btn-gray btn-sm" onclick="logout()" style="margin-left:5px;"> Выйти</button>
+    <title>sunpex - контроль посетителей</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+     * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+
+}
+body {
+    font-family: 'Inter', sans-serif;
+    background: #0F172A;
+    color: #F1F5F9;
+    padding: 30px;
+    min-height: 100vh;
+}
+.container {
+    max-width: 750px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+h1 {
+    font-size: 24px;
+    font-weight: 700;
+}
+h1 span {
+    color: #bb3737;
+}
+.panel {
+    background: #1E293B;
+    border-radius: 14px;
+    padding: 22px;
+    border: 1px solid #334155;
+}
+.panel h3 {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #94A3B8;
+    margin-bottom: 16px;
+}
+.input-row {
+    display: flex;
+    gap: 10px;
+}
+.input-row input {
+    flex: 1;
+    padding: 12px 16px;
+    border-radius: 10px;
+    border: 2px solid #334155;
+    background: #0F172A;
+    color: #F1F5F9;
+    font-size: 15px;
+    outline: none;
+}
+.input-row input:focus {
+    border-color: #475569;
+}
+.btn {
+    padding: 10px 18px;
+    border-radius: 10px;
+    border: none;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    white-space: nowrap;
+}
+.btn-purple { background: #6366F1; color: white; }
+.btn-purple:hover { background: #818CF8; }
+.btn-red { background: #EF4444; color: white; }
+.btn-red:hover { background: #F87171; }
+.btn-green { background: #10B981; color: white; }
+.btn-green:hover { background: #34D399; }
+.btn-gray { background: #475569; color: white; }
+.btn-gray:hover { background: #64748B; }
+.btn-sm { padding: 6px 12px; font-size: 12px; }
+.msg {
+    margin-top: 12px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 14px;
+    display: none;
+}
+.msg.ok {
+    display: block;
+    background: rgba(16,185,129,.15);
+    color: #10B981;
+    border: 1px solid rgba(16,185,129,.3);
+}
+.msg.err {
+    display: block;
+    background: rgba(239,68,68,.15);
+    color: #EF4444;
+    border: 1px solid rgba(239,68,68,.3);
+}
+.badge {
+    background: #475569;
+    color: white;
+    padding: 3px 10px;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 700;
+    margin-left: 6px;
+}
+.card {
+    background: #273549;
+    padding: 14px 16px;
+    border-radius: 10px;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border: 1px solid #334155;
+}
+.card-info strong { display: block; font-size: 15px; }
+.card-info span { font-size: 13px; color: #94A3B8; }
+.empty { text-align: center; padding: 30px; color: #94A3B8; }
+.profile { display: none; margin-top: 16px; }
+.profile.active { display: block; }
+.profile-header {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+    margin-bottom: 20px;
+}
+.profile-photo {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: #334155;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    font-weight: 700;
+    color: #94A3B8;
+    overflow: hidden;
+}
+.profile-photo img { width: 100%; height: 100%; object-fit: cover; }
+.profile-info h2 { font-size: 20px; margin-bottom: 4px; }
+.profile-info p { font-size: 14px; color: #94A3B8; }
+.stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+.stat {
+    background: #0F172A;
+    padding: 12px;
+    border-radius: 10px;
+    text-align: center;
+}
+.stat .num { font-size: 22px; font-weight: 700; color: #6366F1; }
+.stat .lbl { font-size: 12px; color: #94A3B8; margin-top: 2px; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.form-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+}
+.form-row input {
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid #334155;
+    background: #0F172A;
+    color: #F1F5F9;
+    font-size: 13px;
+    outline: none;
+    flex: 1;
+    min-width: 100px;
+}
+.form-row input:focus { border-color: #5b6b83; }
+.fab {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: #475569;
+    color: white;
+    border: none;
+    font-size: 28px;
+    cursor: pointer;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: 7px;
+    z-index: 999;
+    transition: .3s;
+}
+.fab:hover { background: #a00000; transform: scale(1.1); }
+.modal {
+    display: none;
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0,0,0,.7);
+    z-index: 1000;
+    justify-content: center;
+    align-items: center;
+}
+.modal.active { display: flex; }
+.modal-content {
+    background: #1E293B;
+    padding: 24px;
+    border-radius: 16px;
+    width: 400px;
+    max-width: 90%;
+    border: 1px solid #334155;
+    
+}
+.modal-content h3 { margin-bottom: 16px; }
+.modal-content .form-row { margin-bottom: 8px; }
+.modal-content input { width: 100%; }
+.modal-close {
+    float: right;
+    background: none;
+    border: none;
+    color: #94A3B8;
+    font-size: 22px;
+    cursor: pointer;
+}
+
+.members-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+.members-table th {
+    text-align: left;
+    color: #94A3B8;
+    padding: 8px;
+    border-bottom: 1px solid #334155;
+    font-size: 11px;
+    text-transform: uppercase;
+}
+.members-table td {
+    padding: 10px 8px;
+    border-bottom: 1px solid #1E293B;
+}
+.members-table tr:hover td { background: #1E293B; }
+.member-mini-photo {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #334155;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 700;
+    color: #94A3B8;
+    overflow: hidden;
+}
+.member-mini-photo img { width: 100%; height: 100%; object-fit: cover; }
+.status-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-right: 4px;
+}
+.status-active { background: #10B981; }
+.status-frozen { background: #EF4444; }
+
+.members-table td { vertical-align: middle; }
+
+    </style>
+</head>
+
+<div class="modal" id="membersModal">
+    <div class="modal-content" style="width:700px;max-height:80vh;overflow-y:auto;">
+        <button class="modal-close" onclick="closeMembersModal()">✕</button>
+        <h3> Список клиентов </h3>
+        <table class="members-table">
+            <thead><tr><th></th><th>ФИО</th><th>Телефон</th><th>Код</th><th>Тариф</th><th>Осталось</th><th>Статус</th></tr></thead>
+            <tbody id="membersTableBody"><tr><td colspan="7" style="text-align:center;padding:20px;">Загрузка...</td></tr></tbody>
+        </table>
+    </div>
+</div>
+
+<body>
+    <div class="container">
+        <h1> Sunpex<span>Gym</span> <button class="btn btn-gray btn-sm" onclick="openMembersModal()" style="margin-left:12px;vertical-align:middle;"> Список клиентов</button></h1>
+
+        <div class="panel">
+            <h3> Поиск клиента</h3>
+            <div class="input-row">
+                <input type="text" id="searchCode" placeholder="Код клиента" autofocus>
+                <button class="btn btn-gray" onclick="searchMember()">Найти</button>
+            </div>
+            <div id="searchMsg" class="msg"></div>
+
+            <div id="profile" class="profile">
+                <div class="profile-header">
+                    <div class="profile-photo" id="profilePhoto"></div>
+                    <div class="profile-info">
+                        <h2 id="profileName">—</h2>
+                        <p id="profilePhone">—</p>
+                        <p id="profileType">—</p>
+                    </div>
+                    <button style="background:none;border:none;color:#94A3B8;font-size:22px;cursor:pointer;margin-left:auto;align-self:flex-start" onclick="closeProfile()">✕</button>
+                </div>
+                <div class="stats">
+                    <div class="stat"><div class="num" id="statLeft">0</div><div class="lbl">Осталось</div></div>
+                    <div class="stat"><div class="num" id="statTotal">0</div><div class="lbl">Всего</div></div>
+                    <div class="stat"><div class="num" id="statUntil">—</div><div class="lbl">Истекает</div></div>
+                    <div class="stat"><div class="num" id="statFrozen">—</div><div class="lbl">Статус</div></div>
+                </div>
+                <div class="actions">
+                    <button class="btn btn-green btn-sm" onclick="renew(30,10)" style="background:#474747" >Продлить (+10)</button>
+                    <button class="btn btn-gray btn-sm" onclick="toggleFreeze()" style="background:#4c7ac0" >Заморозить</button>
+                    <button class="btn btn-red btn-sm" onclick="resetAbonement()" style="background:#474747" >Обнулить</button>
+                    <button class="btn btn-red btn-sm" onclick="deleteMember()" style="background:#EF4444"> Удалить</button>
+                </div>
+                <div id="profileMsg" class="msg"></div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h3>Вход в клуб</h3>
+            <div class="input-row">
+                <input type="text" id="code" placeholder="Код клиента">
+                <button class="btn btn-gray" onclick="checkIn()">Войти</button>
+            </div>
+            <div id="msg" class="msg"></div>
+        </div>
+
+        <div class="panel">
+            <h3> Сейчас в клубе <span class="badge" id="count">0</span></h3>
+            <div id="list"><div class="empty">В зале никого нет</div></div>
+        </div>
+    </div>
+
+    <button class="fab" onclick="openAddModal()">＋</button>
+
+    <div class="modal" id="addModal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeAddModal()">✕</button>
+            <h3> Новый клиент</h3>
+            <div class="form-row"><input type="text" id="addName" placeholder="ФИО"></div>
+            <div class="form-row"><input type="text" id="addPhone" placeholder="Телефон"></div>
+            <div class="form-row"><input type="text" id="addCode" placeholder="Код доступа"></div>
+            <div class="form-row"><input type="text" id="addPhoto" placeholder="Ссылка на фото"></div>
+            <div class="form-row"><input type="text" id="addType" placeholder="Тип" value="Безлимит"></div>
+            <div class="form-row"><input type="number" id="addVisits" placeholder="Занятий" value="10"></div>
+            <button class="btn btn-gray" onclick="addMember()" style="width:100%;margin-top:8px"> Добавить</button>
+            <div id="addMsg" class="msg"></div>
+        </div>
+    </div>
+
+    <script>
+
+        if(!localStorage.getItem('gym_token')){
+    window.location.href='/login';
+}
+        let currentCode=null;
+
+        function closeProfile(){document.getElementById('profile').classList.remove('active');document.getElementById('searchMsg').className='msg';document.getElementById('searchCode').value='';currentCode=null}
+        function openAddModal(){document.getElementById('addModal').classList.add('active')}
+        function closeAddModal(){document.getElementById('addModal').classList.remove('active');document.getElementById('addMsg').className='msg'}
+    function logout(){
+    localStorage.removeItem('gym_token');
+    window.location.href='/login';
+}
+        async function searchMember(){
+            const code=document.getElementById('searchCode').value.trim();
+            const msg=document.getElementById('searchMsg');msg.className='msg';
+            if(!code)return;
+            const r=await fetch('/api/member/'+code),d=await r.json();
+            if(!r.ok){msg.className='msg err';msg.textContent=d.detail;document.getElementById('profile').classList.remove('active');return}
+            msg.className='msg';currentCode=code;
+            const p=document.getElementById('profilePhoto');
+            p.innerHTML=d.photo?`<img src="${d.photo}" alt="фото">`:d.full_name.charAt(0).toUpperCase();
+            document.getElementById('profileName').textContent=d.full_name;
+            document.getElementById('profilePhone').textContent='Номер телефона: '+d.phone;
+            document.getElementById('profileType').textContent='Тариф: '+d.abonement_type;
+            document.getElementById('statLeft').textContent=d.visits_left;
+            document.getElementById('statTotal').textContent=d.visits_total;
+            document.getElementById('statUntil').textContent=d.valid_until;
+            document.getElementById('statFrozen').textContent=d.is_frozen?' Заморожен':' Активен';
+            document.getElementById('profile').classList.add('active')
+        }
+
+        async function renew(days,visits){
+            if(!currentCode)return;
+            const m=document.getElementById('profileMsg');
+            const r=await fetch(`/api/renew?code=${currentCode}&days=${days}&visits=${visits}`,{method:'POST'}),d=await r.json();
+            m.className=r.ok?'msg ok':'msg err';m.textContent=r.ok?' Продлено!':d.detail;
+            if(r.ok)searchMember()
+        }
+
+        async function toggleFreeze(){
+            if(!currentCode)return;
+            const m=document.getElementById('profileMsg');
+            const r=await fetch('/api/toggle-freeze?code='+currentCode,{method:'POST'}),d=await r.json();
+            m.className=r.ok?'msg ok':'msg err';m.textContent=r.ok?' '+d.status:d.detail;
+            if(r.ok)searchMember()
+        }
+
+        async function resetAbonement(){
+            if(!currentCode||!confirm('Обнулить?'))return;
+            const m=document.getElementById('profileMsg');
+            const r=await fetch('/api/reset?code='+currentCode,{method:'POST'}),d=await r.json();
+            m.className=r.ok?'msg ok':'msg err';m.textContent=r.ok?' '+d.status:d.detail;
+            if(r.ok)searchMember()
+        }
+
+        async function deleteMember(){
+            if(!currentCode||!confirm('Удалить клиента '+currentCode+'?'))return;
+            const r=await fetch('/api/member/'+currentCode,{method:'DELETE'}),d=await r.json();
+            if(r.ok){alert(d.status);closeProfile()}
+        }
+
+        async function addMember(){
+            const name=document.getElementById('addName').value.trim();
+            const phone=document.getElementById('addPhone').value.trim();
+            const code=document.getElementById('addCode').value.trim();
+            const photo=document.getElementById('addPhoto').value.trim();
+            const type=document.getElementById('addType').value.trim()||'Безлимит';
+            const visits=document.getElementById('addVisits').value||10;
+            const m=document.getElementById('addMsg');
+            if(!name||!phone||!code){m.className='msg err';m.textContent='Заполните ФИО, телефон и код';return}
+            const p=new URLSearchParams({full_name:name,phone,access_code:code,type_name:type,visits,photo});
+            const r=await fetch('/api/member?'+p,{method:'POST'}),d=await r.json();
+            m.className=r.ok?'msg ok':'msg err';m.textContent=r.ok?' '+d.status:' '+d.detail;
+            if(r.ok){['addName','addPhone','addCode','addPhoto'].forEach(i=>document.getElementById(i).value='');setTimeout(closeAddModal,1500)}
+        }
+
+        async function checkIn(){
+            const code=document.getElementById('code').value.trim();
+            const m=document.getElementById('msg');m.className='msg';
+            if(!code){m.className='msg err';m.textContent='Введите код';return}
+            const r=await fetch(`/api/check-access?code=${code}`,{method:'POST'}),d=await r.json();
+            m.className=r.ok?'msg ok':'msg err';
+            m.textContent=r.ok?` ${d.member_name}, осталось: ${d.visits_left}`:` ${d.detail}`;
+            if(r.ok){document.getElementById('code').value='';load()}
+        }
+
+        async function load(){
+            const r=await fetch('/api/status'),d=await r.json();
+            document.getElementById('count').textContent=d.length;
+            const l=document.getElementById('list');
+            l.innerHTML=d.length?d.map(m=>`<div class="card"><div class="card-info"><strong>${m.name}</strong><span> ${m.entry_time} | ⏱ ${m.duration}</span></div><button class="btn btn-red btn-sm" onclick="exit(${m.visit_id})">Вышел</button></div>`).join(''):'<div class="empty">В зале никого нет</div>'
+        }
+
+        async function exit(id){await fetch(`/api/exit/${id}`,{method:'POST'});load()}
+
+        document.getElementById('searchCode').addEventListener('keypress',e=>{if(e.key==='Enter')searchMember()});
+        document.getElementById('code').addEventListener('keypress',e=>{if(e.key==='Enter')checkIn()});
+        load();setInterval(load,5000)
+
+        function openMembersModal(){document.getElementById('membersModal').classList.add('active');loadAllMembers()}
+function closeMembersModal(){document.getElementById('membersModal').classList.remove('active')}
+
+async function loadAllMembers(){
+    const r=await fetch('/api/all-members'),d=await r.json();
+    const t=document.getElementById('membersTableBody');
+    t.innerHTML=d.map(m=>`
+        <tr>
+            <td><div class="member-mini-photo">${m.photo?`<img src="${m.photo}">`:m.full_name.charAt(0)}</div></td>
+            <td><strong>${m.full_name}</strong></td>
+            <td>${m.phone}</td>
+            <td><b style="color:#6366F1">${m.access_code}</b></td>
+            <td>${m.type_name}</td>
+            <td>${m.visits_left}</td>
+          <td><span class="status-dot ${m.is_frozen?'status-frozen':'status-active'}" style="display:inline-block;vertical-align:middle;"></span></td>
+    `).join('')
+}
+    </script>
+</body>
+</html>

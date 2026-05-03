@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Вход — SunpexGym</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box}
+        body{font-family:'Inter',sans-serif;background:#0F172A;display:flex;justify-content:center;align-items:center;height:100vh}
+        .login-box{background:#1E293B;padding:40px;border-radius:16px;border:1px solid #334155;width:380px;text-align:center}
+        .login-box h1{color:#F1F5F9;margin-bottom:8px}
+        .login-box h1 span{color:#EF4444}
+        .login-box p{color:#94A3B8;margin-bottom:24px;font-size:14px}
+        .login-box input{width:100%;padding:12px;margin-bottom:12px;border-radius:10px;border:2px solid #334155;background:#0F172A;color:#F1F5F9;font-size:15px;outline:none}
+        .login-box input:focus{border-color:#475569}
+        .login-box button{width:100%;padding:12px;border-radius:10px;border:none;background:#475569;color:white;font-size:16px;font-weight:600;cursor:pointer}
+        .login-box button:hover{background:#ff0000}
+        .msg{margin-top:12px;font-size:14px;font-weight:600}
+        .msg.err{color:#bb3737}
+    </style>
+</head>
+<body>
+    <div class="login-box">
+        <h1>Sunpex<span>Gym</span></h1>
+        <p>Вход для администратора</p>
+        <input type="text" id="username" placeholder="Логин" autofocus>
+        <input type="password" id="password" placeholder="Пароль">
+        <button onclick="login()">Войти</button>
+        <div id="msg" class="msg"></div>
+    </div>
+    <script>
+        async function login(){
+            const u=document.getElementById('username').value.trim();
+            const p=document.getElementById('password').value.trim();
+            const m=document.getElementById('msg');
+            if(!u||!p){m.className='msg err';m.textContent='Заполните все поля';return}
+            const r=await fetch(`/api/login?username=${u}&password=${p}`,{method:'POST'});
+            const d=await r.json();
+            if(r.ok){
+                localStorage.setItem('gym_token',d.token);
+                window.location.href='/';
+            }else{
+                m.className='msg err';m.textContent=d.detail;
+            }
+        }
+        document.getElementById('password').addEventListener('keypress',e=>{if(e.key==='Enter')login()});
+    </script>
+</body>
+</html>
